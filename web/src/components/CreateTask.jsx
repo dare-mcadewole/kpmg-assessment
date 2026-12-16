@@ -14,7 +14,7 @@ export default function CreateTask({ onCreate }) {
   const [show, setShow] = useState(false);
   const [task, setTask] = useState(DEFAULT_VALUES);
 
-  const [processing, setProcessing] = useState(true);
+  const [processing, setProcessing] = useState(false);
   const createTask = useCallback(async () => {
     try {
       setProcessing(true)
@@ -109,11 +109,11 @@ export default function CreateTask({ onCreate }) {
                   <option value="">Select ...</option>
                 </select>
               </Field>
-
-              <button onClick={createTask}>
-                {processing ? 'Creating task ...' : 'Create task'}
-              </button>
             </div>
+
+            <button onClick={createTask}>
+              {processing ? 'Creating task ...' : 'Create task'}
+            </button>
           </div>
         )
       }
