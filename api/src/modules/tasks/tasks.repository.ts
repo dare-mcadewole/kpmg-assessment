@@ -37,3 +37,18 @@ export async function getTasks(filters?: {
 
   return tasks.rows;
 }
+
+export async function updateTask(id: number, status: NewTask["Status"]) {
+  const updatedTask = await pool.query(
+    "UPDATE Tasks(status) SET status = $1 WHERE TaskID = $2 RETURNING *",
+    [status, id],
+  );
+  return updatedTask.rows[0] ?? null;
+}
+
+export async function deleteTask(id: number) {
+  const deletedTasks = await pool.query("DELETE FROM Tasks WHERE TaskID = $1", [
+    id,
+  ]);
+  return deletedTasks.rowCount === 1;
+}

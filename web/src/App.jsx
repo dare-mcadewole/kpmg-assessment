@@ -10,6 +10,43 @@ export default function App() {
   });
   const tasks = data?.data ?? [];
 
+  const [completing, setCompleting] = React.useState(false)
+  const markAsCompleted = React.useCallback(async (id, status) => {
+    try {
+      setCompleting(true)
+      const res = await fetchApi(`/tasks/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ status })
+      })
+      if (res.success) {
+        alert('Task was marked as completed')
+      } else {
+        alert(res.error)
+      }
+    } catch (e) {
+      alert(String(e))
+    } finally {
+      setCompleting(false)
+    }
+  }, [])
+
+  const [deleting, setDeleting] = React.useState(false)
+  const deleteTask = React.useCallback(async (id) => {
+    try {
+      setDeleting(true)
+      const res = await fetchApi(`/tasks/${id}`, { method: 'DELETE' })
+      if (res.success) {
+        alert('Task was deleted')
+      } else {
+        alert(res.error)
+      }
+    } catch (e) {
+      alert(String(e))
+    } finally {
+      setDeleting(false)
+    }
+  }, [])
+
   return <main style={{ maxWidth: 900, margin: '40px auto', fontFamily: 'system-ui' }}>
     <h1>Task Management Assessment</h1>
     <p>Starter ready. Implement the candidate-paper requirements here.</p>
@@ -50,6 +87,25 @@ export default function App() {
                         <span>Priority: {task.priority}</span>
                         <span>&nbsp;&nbsp;|&nbsp;&nbsp;</span>
                         <span>Assigned to: {task.assignedto ?? '-'}</span>
+                      </div>
+                      <div style={{
+                        marginTop: 10
+                      }}>
+                        <button
+                          style={{ marginRight: 4 }}
+                          onClick={() => markAsCompleted(task.taskid, 'completed')}
+                        >
+                          {
+                            completing ? 'Completing ...' : 'Mark as completed'
+                          }
+                        </button>
+
+                        <button
+                          style={{ color: 'red' }}
+                          onClick={() => deleteTask(task.taskid)}
+                        >
+                          {deleting ? 'Deleting ...' : 'Delete task'}
+                        </button>
                       </div>
                     </div>
                     <hr />

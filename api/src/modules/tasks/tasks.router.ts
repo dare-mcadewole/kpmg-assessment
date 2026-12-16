@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { createTask, getTasks } from "./tasks.repository";
+import {
+  createTask,
+  deleteTask,
+  getTasks,
+  updateTask,
+} from "./tasks.repository";
 import z from "zod";
 import { newTaskSchema } from "./tasks.validation";
 import { getUserById } from "../users/users.repository";
@@ -52,17 +57,33 @@ taskRouter
 
 taskRouter
   .route("/:id")
-  .put((req, res) => {
-    res.status(200).json({
-      success: true,
-      data: {},
-    });
+  .put(async (req, res) => {
+    const updated = await updateTask(+req.params.id, req.body.status);
+    if (updated) {
+      res.status(200).json({
+        success: true,
+        data: updated,
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: "Could not find a task with the provided ID",
+      });
+    }
   })
-  .delete((req, res) => {
-    res.status(200).json({
-      success: true,
-      data: {},
-    });
+  .delete(async (req, res) => {
+    const del = await deleteTask(+req.params.id);
+    if (del) {
+      res.status(200).json({
+        success: true,
+        data: req.params.id,
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: "Could not find a task with the provided ID",
+      });
+    }
   });
 
 export default taskRouter;
