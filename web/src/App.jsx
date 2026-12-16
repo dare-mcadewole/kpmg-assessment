@@ -4,8 +4,9 @@ import CreateTask from './components/CreateTask';
 import { fetchApi } from './utils/http';
 
 export default function App() {
-  const { data, isLoading } = useSWR("tasks", () => {
-    return fetchApi("/tasks");
+  const [status, setStatus] = React.useState('');
+  const { data, isLoading } = useSWR(["tasks", status], () => {
+    return fetchApi(!status ? '/tasks' : `/tasks?status=${status}`);
   });
   const tasks = data?.data ?? [];
 
@@ -19,6 +20,19 @@ export default function App() {
 
     <h1>TASKS</h1>
     <div>
+      <section>
+        <h6>FILTERS</h6>
+        <p>
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}>
+            <option value="">All</option>
+            <option value='pending'>Pending</option>
+            <option value='completed'>Completed</option>
+          </select>
+        </p>
+      </section>
+
       <div>
         {isLoading && <p>Loading tasks ...</p>}
         {

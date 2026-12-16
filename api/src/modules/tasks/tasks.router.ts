@@ -9,7 +9,7 @@ const taskRouter = Router();
 taskRouter
   .route("/")
   .get(async (req, res) => {
-    const tasks = await getTasks();
+    const tasks = await getTasks(req.query);
     res.status(200).json({
       success: true,
       data: tasks,

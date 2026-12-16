@@ -1,3 +1,4 @@
+import { QueryResult } from "pg";
 import { pool } from "../../db";
 import { NewTask } from "./tasks.validation";
 
@@ -18,7 +19,21 @@ export async function createTask(task: NewTask) {
   return createdTask.rows[0] ?? null;
 }
 
-export async function getTasks() {
-  const tasks = await pool.query("SELECT * FROM tasks");
+export async function getTasks(filters?: {
+  status?: NewTask["Status"];
+  page?: number;
+  limit?: number;
+}) {
+  let tasks: QueryResult<any>;
+
+  console.log("FILTERS: ", filters);
+  if (filters?.status) {
+    tasks = await pool.query("SELECT * FROM tasks WHERE status=$1", [
+      filters.status,
+    ]);
+  } else {
+    tasks = await pool.query("SELECT * FROM tasks");
+  }
+
   return tasks.rows;
 }
