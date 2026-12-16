@@ -11,6 +11,7 @@ export async function createTask(task: NewTask) {
       task.Priority,
       task.EstimatedHours,
       task.AssignedTo,
+      // Ideally, the `createdBy` ID should be extracted from the jwt automatically and supplied here.
       "1",
     ],
   );
