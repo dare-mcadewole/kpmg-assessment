@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import authRouter from "./modules/auth/auth.router";
 
 const app = express();
 app.use(express.json());
@@ -11,6 +12,9 @@ app.get("/api", (req, res) => {
     version: "1.0.0",
   });
 });
+
+// Register routers
+app.use("/api/auth", authRouter);
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {
