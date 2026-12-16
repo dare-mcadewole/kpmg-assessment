@@ -1,20 +1,53 @@
 import { Router } from "express";
+import { createTask, getTasks } from "./tasks.repository";
+import z from "zod";
+import { newTaskSchema } from "./tasks.validation";
+import { getUserById } from "../users/users.repository";
 
 const taskRouter = Router();
 
 taskRouter
   .route("/")
-  .get((req, res) => {
+  .get(async (req, res) => {
+    const tasks = await getTasks();
     res.status(200).json({
       success: true,
-      data: [],
+      data: tasks,
     });
   })
-  .post((req, res) => {
-    res.status(200).json({
-      success: true,
-      data: {},
-    });
+  .post(async (req, res) => {
+    const data = req.body;
+    const isValid = z.safeParse(newTaskSchema, data);
+    if (isValid.success) {
+      if (data.AssignedTo) {
+        const assignedTo = await getUserById(data.AssignedTo);
+        if (!assignedTo) {
+          return res.status(404).json({
+            success: false,
+            error: "The user to be assigned the task does not exist",
+          });
+        }
+      }
+
+      const createdTask = await createTask(data);
+      if (createdTask) {
+        res.status(201).json({
+          success: true,
+          data: createdTask,
+        });
+      } else {
+        res.status(422).json({
+          success: false,
+          error: "Could not create task",
+        });
+      }
+    } else {
+      res.status(400).json({
+        success: false,
+        data: null,
+        error: z.prettifyError(isValid.error),
+      });
+    }
   });
 
 taskRouter

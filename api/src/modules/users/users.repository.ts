@@ -32,3 +32,11 @@ export async function authenticateUser(user: AuthUser) {
   if (isPasswordMatch) return matchedUser;
   return null;
 }
+
+export async function getUserById(id: string) {
+  const user = await pool.query(
+    "SELECT UserID, Name, Email FROM Users WHERE UserID = $1",
+    [id],
+  );
+  return user.rows[0] ?? null;
+}
